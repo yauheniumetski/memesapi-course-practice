@@ -10,7 +10,7 @@ class BaseClient:
         self.token: str = token
 
     def _request(self, method: str, endpoint: str, **kwargs):
-        url: str = f"{self.base_url.rstrip('/')}{endpoint.lstrip('/')}"
+        url: str = f"{self.base_url.rstrip('/')}/{endpoint.lstrip('/')}"
 
         self.session.headers.update({
             "Content-Type": "application/json",
