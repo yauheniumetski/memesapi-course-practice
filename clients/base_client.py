@@ -1,14 +1,15 @@
 import requests
+from utils.assertions import Assertions
 
 
 class BaseClient:
 
-    def __init__(self, base_url, assertions, token=None):
+    def __init__(self, base_url, assertions: Assertions | None = None, token=None):
         self.base_url: str = base_url
         self.session = requests.Session()
         self.response = None
         self.token: str = token
-        self.assertions = assertions
+        self.assertions = assertions or Assertions()
 
     def _request(self, method: str, endpoint: str, **kwargs):
         url: str = f"{self.base_url.rstrip('/')}/{endpoint.lstrip('/')}"
@@ -30,7 +31,7 @@ class BaseClient:
         return self.response
 
     def set_token(self, token: str):
-        self.session.headers["Authorization"] = f"Bearer {token}"
+        self.session.headers["Authorization"] = token
 
     def get(self, endpoint: str, **kwargs):
         return self._request(method="GET", endpoint=endpoint, **kwargs)

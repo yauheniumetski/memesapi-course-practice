@@ -7,6 +7,7 @@ from utils.assertions import Assertions
 from dotenv import load_dotenv, set_key
 import allure
 import random
+import json
 
 ENV_FILE = '.env'
 
@@ -21,7 +22,7 @@ def assertions() -> Assertions:
     return Assertions()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture()
 def access_token(auth_client) -> str:
     load_dotenv(ENV_FILE, override=True)
 
@@ -32,17 +33,18 @@ def access_token(auth_client) -> str:
         if not token or not client.verify_token(token):
             token = auth_client.login(API_NAME).json()['token']
 
-            set_key(ENV_FILE, 'API_TOKEN', token)
+            set_key(ENV_FILE, 'API_TOKEN', token, quote_mode='never')
         return token
     finally:
         client.close()
 
 
-@pytest.fixture(scope="session")
-def meme_client(access_token):
+@pytest.fixture()
+def meme_client_authorized(access_token, assertions) -> MemeClient:
     client = MemeClient(
         base_url=BASE_URL,
         token=access_token,
+        assertions=assertions
     )
     yield client
     client.close()
@@ -52,3 +54,25 @@ def meme_client(access_token):
 @allure.step("Generate test value for string data type value")
 def generate_test_string_value() -> str:
     return f"API_TEST_STR_{random.randint(1, 100)}"
+
+
+@pytest.fixture()
+def create_base_meme(meme_client_authorized):
+    with allure.step("Generate base meme for test"):
+        response_meme = meme_client_authorized.create_meme()
+        assert response_meme.status_code == 200, (
+            f"Meme setup failed ({response_meme.status_code}): {response_meme.text}"
+        )
+        body = response_meme.json()
+        meme_id = body.get('id')
+        allure.attach(
+            json.dumps(body, indent=2),
+            name=f"Meme created, id: {meme_id}",
+            attachment_type=allure.attachment_type.JSON,
+        )
+
+    yield meme_id, response_meme
+
+    if meme_id:
+        with allure.step(f"Delete base meme after test, id: {meme_id}"):
+            meme_client_authorized.delete_meme(meme_id)
