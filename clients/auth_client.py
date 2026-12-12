@@ -6,9 +6,8 @@ import allure
 
 class AuthClient(BaseClient):
     def __init__(self, base_url: str, assertions):
-        super().__init__(base_url)
+        super().__init__(base_url, assertions)
         self.endpoint = 'authorize'
-        self.assertions = assertions
 
     @allure.step("Login to meme with name")
     def login(self, name: str) -> Response:
@@ -19,7 +18,6 @@ class AuthClient(BaseClient):
                 'name': name
             }
         )
-        self.assertions.set_response(response)
         return response
 
     @allure.step("Verify token is valid")
@@ -27,5 +25,4 @@ class AuthClient(BaseClient):
         response = self.get(
             f'{self.endpoint}/{token}'
         )
-        self.assertions.set_response(response)
         return response.status_code == 200

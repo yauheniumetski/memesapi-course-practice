@@ -3,11 +3,12 @@ import requests
 
 class BaseClient:
 
-    def __init__(self, base_url, token=None):
+    def __init__(self, base_url, assertions, token=None):
         self.base_url: str = base_url
         self.session = requests.Session()
         self.response = None
         self.token: str = token
+        self.assertions = assertions
 
     def _request(self, method: str, endpoint: str, **kwargs):
         url: str = f"{self.base_url.rstrip('/')}/{endpoint.lstrip('/')}"
@@ -25,6 +26,7 @@ class BaseClient:
             url=url,
             **kwargs
         )
+        self.assertions.set_response(self.response)
         return self.response
 
     def set_token(self, token: str):
