@@ -1,11 +1,14 @@
+import json
+
 import allure
+from requests import Response
 
 
 class Assertions():
     def __init__(self):
-        self.response = None
+        self.response: Response | None = None
 
-    def set_response(self, response):
+    def set_response(self, response: Response | None) -> None:
         self.response = response
 
     @allure.step("Assert status code is 200")
@@ -24,4 +27,29 @@ class Assertions():
     def assert_status_code_is_400(self) -> None:
         assert self.response.status_code == 400, (
             f"Expected status code 400, but got status code {self.response.status_code}"
+        )
+
+    @allure.step("Assert response is not empty")
+    def assert_response_not_empty(self) -> None:
+        assert self.response.json(), (
+            f"Expected not empty response, but got {self.response.json()}"
+        )
+
+    @allure.step("Assert response contains created meme id: {expected_id}")
+    def assert_response_contains_created_meme_id(self, expected_id: int):
+        response = self.response.json()
+
+        if isinstance(response, dict) and "data" in response:
+            memes = response["data"]
+        else:
+            memes = response
+        normalized = [memes] if isinstance(memes, dict) else memes
+
+        found = any(
+            isinstance(meme, dict) and meme.get("id") == expected_id
+            for meme in normalized
+        )
+
+        assert found, (
+            f"Expected meme id {expected_id}, is not in response {json.dumps(response, indent=2)}"
         )
