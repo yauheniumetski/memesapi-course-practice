@@ -29,6 +29,12 @@ class Assertions():
             f"Expected status code 400, but got status code {self.response.status_code}"
         )
 
+    @allure.step("Assert status code is 403")
+    def assert_status_code_is_403(self) -> None:
+        assert self.response.status_code == 403, (
+            f"Expected status code 403, but got status code {self.response.status_code}"
+        )
+
     @allure.step("Assert response is not empty")
     def assert_response_not_empty(self) -> None:
         assert self.response.json(), (

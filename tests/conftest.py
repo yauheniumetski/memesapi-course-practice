@@ -57,6 +57,17 @@ def generate_test_string_value() -> str:
 
 
 @pytest.fixture()
+def create_base_meme_with_cleanup(create_base_meme, meme_client_authorized):
+    meme_id, response_meme = create_base_meme
+
+    yield meme_id, response_meme
+
+    if meme_id:
+        with allure.step(f"Delete base meme after test, id: {meme_id}"):
+            meme_client_authorized.delete_meme(meme_id)
+
+
+@pytest.fixture()
 def create_base_meme(meme_client_authorized):
     with allure.step("Generate base meme for test"):
         response_meme = meme_client_authorized.create_meme()
@@ -66,13 +77,9 @@ def create_base_meme(meme_client_authorized):
         body = response_meme.json()
         meme_id = body.get('id')
         allure.attach(
-            json.dumps(body, indent=2),
+            json.dumps(body, indent=2, ensure_ascii=False),
             name=f"Meme created, id: {meme_id}",
             attachment_type=allure.attachment_type.JSON,
         )
 
-    yield meme_id, response_meme
-
-    if meme_id:
-        with allure.step(f"Delete base meme after test, id: {meme_id}"):
-            meme_client_authorized.delete_meme(meme_id)
+    return meme_id, response_meme
