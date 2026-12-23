@@ -41,7 +41,7 @@ class MemeClient(BaseClient):
         )
         return response
 
-    @allure.step("Create meme by id")
+    @allure.step("Get meme by id")
     def get_meme(self, meme_id: int) -> Response:
         response = self.get(
             f'{self.endpoint}/{meme_id}'
@@ -49,8 +49,12 @@ class MemeClient(BaseClient):
         return response
 
     @allure.step("Create meme")
-    def create_meme(self, **kwargs) -> Response:
+    def create_meme(self, omit: list[str] = None, **kwargs) -> Response:
+        omit = omit or []
         body: dict = self._build_body(**kwargs)
+        for field in omit:
+            body.pop(field, None)
+
         response = self.post(
             self.endpoint,
             json=body
