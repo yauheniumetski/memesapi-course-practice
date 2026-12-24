@@ -14,7 +14,8 @@ class Assertions():
     @allure.step("Assert status code is 200")
     def assert_status_code_is_200(self) -> None:
         assert self.response.status_code == 200, (
-            f"Expected status code 200, but got status code {self.response.status_code}"
+            f"Expected status code 200, but got status code {self.response.status_code},"
+            f" request body: {self.response.request.body}"
         )
 
     @allure.step("Assert status code is 404")
@@ -83,4 +84,24 @@ class Assertions():
 
         assert found, (
             f"Expected meme text {expected_text}, is not in response {json.dumps(response, indent=2)}"
+        )
+
+    @allure.step("Assert response contains created meme field: {field} with value: {expected_value}")
+    def assert_response_contains_created_value_in_field(self, field: str, expected_value: str):
+        response = self.response.json()
+
+        if isinstance(response, dict) and "data" in response:
+            memes = response["data"]
+        else:
+            memes = response
+        normalized = [memes] if isinstance(memes, dict) else memes
+
+        found = any(
+            isinstance(meme, dict) and meme.get(field) == expected_value
+            for meme in normalized
+        )
+
+        assert found, (
+            f"Expected meme value {expected_value} in field: {field}, "
+            f"is not in response {json.dumps(response, indent=2)}"
         )
