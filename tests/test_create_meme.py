@@ -4,12 +4,29 @@ import pytest
 
 @allure.feature("Memes")
 @allure.story("Create Memes")
-@allure.title("Create meme with valid data: various texts")
-@pytest.mark.parametrize("text", ["text-1", "text-2"], ids=["string", "string2"])
-def test_create_meme_with_valid_data(meme_client_authorized, assertions, text):
-    meme_id, _ = meme_client_authorized.create_meme(text=text)
+@allure.title("Create meme with valid data")
+def test_create_meme_with_valid_data(meme_client_authorized, assertions):
+    payload = {
+        "text": "text-1",
+        "url": "https://example.com/meme.png",
+        "tags": ["tag-1"],
+        "info": {"key": "value"},
+    }
+    response = meme_client_authorized.create_meme(**payload)
     assertions.assert_status_code_is_200()
-    assertions.assert_response_contains_created_meme_text(text)
+
+    body = response.json()
+    assert body["id"]
+    for field, value in payload.items():
+        assertions.assert_response_contains_created_value_in_field(field, value)
+
+
+@allure.feature("Memes")
+@allure.story("Create Memes")
+@allure.title("Create meme: unauthorized")
+def test_create_meme_unauthorized(meme_client, assertions):
+    meme_client.create_meme()
+    assertions.assert_status_code_is_401()
 
 
 @allure.feature("Memes")

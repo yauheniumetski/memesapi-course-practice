@@ -13,6 +13,15 @@ def test_delete_meme(meme_client_authorized, create_base_meme, assertions):
 
 @allure.feature("Memes")
 @allure.story("Delete Meme")
+@allure.title("Delete meme by id: unauthorized")
+def test_delete_meme_unauthorized(meme_client, create_base_meme_with_cleanup, assertions):
+    meme_id, _ = create_base_meme_with_cleanup
+    meme_client.delete_meme(meme_id)
+    assertions.assert_status_code_is_401()
+
+
+@allure.feature("Memes")
+@allure.story("Delete Meme")
 @allure.title("Delete meme by id: second time")
 def test_delete_already_deleted_meme(meme_client_authorized, create_base_meme, assertions):
     meme_id, _ = create_base_meme

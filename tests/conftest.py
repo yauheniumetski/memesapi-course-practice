@@ -23,6 +23,17 @@ def assertions() -> Assertions:
 
 
 @pytest.fixture()
+def meme_client(assertions):
+    client = MemeClient(
+        base_url=BASE_URL,
+        assertions=assertions,
+        token=None
+    )
+    yield client
+    client.close()
+
+
+@pytest.fixture()
 def access_token(auth_client) -> str:
     load_dotenv(ENV_FILE, override=True)
 

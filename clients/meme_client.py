@@ -6,7 +6,7 @@ import allure
 
 
 class MemeClient(BaseClient):
-    def __init__(self, base_url: str, token: str, assertions):
+    def __init__(self, base_url: str, assertions, token: str | None = None):
         super().__init__(base_url, assertions, token)
         self.endpoint = 'meme'
 
