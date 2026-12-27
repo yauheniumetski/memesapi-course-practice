@@ -30,6 +30,18 @@ def test_update_own_meme_with_valid_data(
 
 @allure.feature("Memes")
 @allure.story("Update Memes")
+@allure.title("Update meme by id: unauthorized")
+def test_update_unauthorized(
+        meme_client,
+        assertions,
+        create_base_meme_with_cleanup):
+    meme_id, _ = create_base_meme_with_cleanup
+    meme_client.update_meme(meme_id)
+    assertions.assert_status_code_is_401()
+
+
+@allure.feature("Memes")
+@allure.story("Update Memes")
 @allure.title("Update meme by id of another user is forbidden")
 @pytest.mark.parametrize(
     "meme_id",
